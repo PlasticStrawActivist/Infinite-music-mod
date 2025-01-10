@@ -10,11 +10,13 @@ import dev.plasticstraw.inf_music.config.InfiniteMusicConfig;
 import dev.plasticstraw.inf_music.config.InfiniteMusicConfig.MusicOptions;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.MusicInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
@@ -28,7 +30,7 @@ public class InfiniteMusic implements ClientModInitializer {
     public static final List<SoundInstance> musicDiscInstanceList = new ArrayList<SoundInstance>();
     public static final List<SoundInstance> musicInstanceList = new ArrayList<SoundInstance>();
     public static MinecraftClient client = MinecraftClient.getInstance();
-    public static SoundInstance musicInstance;
+    public static SoundInstance soundInstance;
 
     @Override
     public void onInitializeClient() {
@@ -81,7 +83,6 @@ public class InfiniteMusic implements ClientModInitializer {
     }
 
     public static class Tracker {
-
         @Nullable
         private SoundInstance currentMusicPlaying;
         private final Random random = Random.create();
@@ -90,11 +91,12 @@ public class InfiniteMusic implements ClientModInitializer {
         private boolean hasJoinedWorld = true;
         private boolean readyToPlay = false;
         private MusicSound musicSound;
+        private float volume = 1.0f;
         @Nullable
         private TickCondition evaluatedTickCondition;
 
         public void tick() {
-            musicSound = client.getMusicType();
+            musicSound = client.getMusicInstance().music();
 
             if (evaluatedTickCondition == null || evaluatedTickCondition.musicSoundType != musicSound) {
                 evaluatedTickCondition = fullTick();
@@ -103,12 +105,22 @@ public class InfiniteMusic implements ClientModInitializer {
             if (evaluatedTickCondition.tick()) {
                 evaluatedTickCondition = null;
             }
+
+            if(isDiscMusicBlocking()) {
+                // fade music out if music disc is playing
+                tryToFadeVolume(-1f, -1f);
+           } else {
+                // otherwise use normal music fading
+                float instanceVolume = client.getMusicInstance().volume();
+                tryToFadeVolume(instanceVolume);
+            }
         }
 
         public TickCondition fullTick() {
-            MusicSound musicSound = client.getMusicType();
+            MusicInstance musicInstance = client.getMusicInstance();
+            MusicSound musicSound = musicInstance.music();
 
-            if (fixForMcBug()) {
+            if (fixForMcBug() || musicSound == null) {
                 return new TickCondition(null);
             }
 
@@ -116,6 +128,7 @@ public class InfiniteMusic implements ClientModInitializer {
                 stop(musicSound);
                 return new TickCondition(musicSound);
             }
+
 
             if (musicSound.shouldReplaceCurrentMusic() && !isPlayingType(musicSound)) {
                 // should music start immediately and is not playing self?
@@ -157,7 +170,7 @@ public class InfiniteMusic implements ClientModInitializer {
                         }
 
                         stop();
-                        play(musicSound);
+                        play(musicInstance);
                         return true;
                     }
                 };
@@ -179,17 +192,63 @@ public class InfiniteMusic implements ClientModInitializer {
                         return false;
                     }
 
-                    if (isDiscMusicBlocking()) {
-                        readyToPlay = true;
-                    } else {
+                    if (!isDiscMusicBlocking()) {
                         stop();
-                        play(musicSound);
+                        play(musicInstance);
                     }
 
                     return true;
                 }
 
             };
+
+        }
+
+        /**
+         * Slowly fades the currently playing music to the specified volume over time. Music will be stopped once the
+         * volume reaches 0
+         *
+         * @param volume the volume to fade to
+         *
+         * @see Tracker#tryToFadeVolume(float, float)
+         */
+        private void tryToFadeVolume(float volume) {
+            tryToFadeVolume(volume, 0.0001f);
+        }
+        /**
+         * Slowly fades the currently playing music to the specified volume over time
+         *
+         * @param volume the volume to fade to
+         * @param stopAtVolume once the music volume is lower than this volume, the music will be stopped. If a
+         *                     negative value is given the music will never stop and will continue to play silently
+         *
+         * @see Tracker#tryToFadeVolume(float)
+         */
+        private void tryToFadeVolume(float volume, float stopAtVolume) {
+            if (this.currentMusicPlaying == null) {
+                return;
+            }
+            if (this.volume == volume) {
+                return;
+            }
+            if (this.volume < volume) {
+                this.volume += MathHelper.clamp(this.volume, 0.0005F, 0.005F);
+                if (this.volume > volume) {
+                    this.volume = volume;
+                }
+            } else {
+                this.volume = 0.03F * volume + 0.97F * this.volume;
+                if (Math.abs(this.volume - volume) < 0.0001f || this.volume < volume) {
+                    this.volume = volume;
+                }
+            }
+
+            this.volume = MathHelper.clamp(this.volume, 0.0F, 1.0F);
+            if (this.volume <= stopAtVolume && stopAtVolume > 0) {
+                this.stop();
+            } else {
+                client.getSoundManager().setVolume(this.currentMusicPlaying, this.volume);
+            }
         }
 
         private class TickCondition {
@@ -207,12 +266,14 @@ public class InfiniteMusic implements ClientModInitializer {
 
         }
 
-        public void play(MusicSound type) {
+        public void play(MusicInstance musicInstance) {
             if (isDiscMusicBlocking()) {
                 return;
             }
 
-            if (type.getSound() == SoundManager.MISSING_SOUND) {
+            MusicSound musicSound = musicInstance.music();
+
+            if (musicSound != null && musicSound.getSound() == SoundManager.MISSING_SOUND) {
                 timeSinceLastSong = Integer.MIN_VALUE;
                 return;
             }
@@ -231,9 +292,15 @@ public class InfiniteMusic implements ClientModInitializer {
                 return;
             }
 
-            currentMusicPlaying = PositionedSoundInstance.music(type.getSound().value());
-            InfiniteMusic.musicInstance = currentMusicPlaying;
-            client.getSoundManager().play(currentMusicPlaying);
+            currentMusicPlaying = PositionedSoundInstance.music(musicSound.getSound().value());
+
+            if (this.currentMusicPlaying.getSound() != SoundManager.MISSING_SOUND) {
+                InfiniteMusic.soundInstance = this.currentMusicPlaying;
+                client.getSoundManager().play(this.currentMusicPlaying);
+                client.getSoundManager().setVolume(this.currentMusicPlaying, musicInstance.volume());
+            }
+
+            this.volume = musicInstance.volume();
         }
 
         public void stop(MusicSound type) {
