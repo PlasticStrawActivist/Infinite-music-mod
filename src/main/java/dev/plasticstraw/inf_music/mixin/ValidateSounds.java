@@ -17,7 +17,7 @@ public class ValidateSounds {
     private void validateSounds(SoundInstance soundInstance, CallbackInfo ci) {
         if (soundInstance.getCategory() == SoundCategory.MUSIC) {
             InfiniteMusic.musicInstanceList.add(soundInstance);
-        } else if (soundInstance.getId().getPath().startsWith("music_disc.")) {
+        } else if (soundInstance.getCategory() ==  SoundCategory.RECORDS) {
             InfiniteMusic.musicDiscInstanceList.add(soundInstance);
 
             if (InfiniteMusic.CONFIG.pauseForDiscMusic) {
