@@ -2,33 +2,33 @@ package dev.plasticstraw.inf_music.config.widget;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.network.chat.Component;
 
 public class IntegerSlider implements SimpleOptionWidget<Integer> {
 
-    private final SimpleOption<Integer> simpleOption;
+    private final OptionInstance<Integer> simpleOption;
 
     public IntegerSlider(
             String translationString,
             int minValue,
             int maxValue,
             int initialValue,
-            Function<Integer, Text> textCallback,
+            Function<Integer, Component> textCallback,
             Consumer<Integer> callback) {
-        simpleOption = new SimpleOption<Integer>(
+        simpleOption = new OptionInstance<Integer>(
                 translationString,
-                SimpleOption.emptyTooltip(),
-                (optionText, value) -> Text.translatable(
+                OptionInstance.noTooltip(),
+                (optionText, value) -> Component.translatable(
                         "inf_music.config.slider",
                         optionText,
                         textCallback.apply(value)),
-                new SimpleOption.ValidatingIntSliderCallbacks(minValue, maxValue),
+                new OptionInstance.IntRange(minValue, maxValue),
                 initialValue,
                 (value) -> callback.accept(value));
     }
 
-    public SimpleOption<Integer> getSimpleOption() {
+    public OptionInstance<Integer> getSimpleOption() {
         return simpleOption;
     }
 

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "id": "infinite-music",
-    "version": "0.4.6",
+    "version": "${version}",
     "name": "Infinite Music",
     "description": "Removes the delay between music tracks.",
     "authors": ["PlasticStrawActivist"],
@@ -24,13 +24,14 @@
         }
     ],
     "depends": {
-        "fabricloader": ">=0.14.19",
-        "java": ">=21"
+        "fabricloader": ">=0.20.1",
+        "minecraft": "~26.4",
+        "java": ">=25"
     },
     "accessWidener": "inf_music.accesswidener",
     "custom": {
         "loom:injected_interfaces": {
-            "net/minecraft/class_5195": [
+            "net/minecraft/sounds/Music": [
                 "dev/plasticstraw/inf_music/util/MusicSoundInterface"
             ]
         }

@@ -4,10 +4,10 @@ import dev.plasticstraw.inf_music.config.InfiniteMusicConfig.MusicOptions;
 import dev.plasticstraw.inf_music.config.widget.BooleanButton;
 import dev.plasticstraw.inf_music.config.widget.IntegerSlider;
 import dev.plasticstraw.inf_music.config.widget.PresetButton;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.MultilineTextWidget;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class MusicDelayOptions extends AbstractOptionsScreen {
 
@@ -21,7 +21,7 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
     private BooleanButton disableMusicButton;
     private IntegerSlider delaySlider;
     private IntegerSlider randomnessSlider;
-    private MultilineTextWidget contextTextWidget;
+    private MultiLineTextWidget contextTextWidget;
 
     public MusicDelayOptions(Screen parent, String titleTranslationKey, MusicOptions musicOptions) {
         super(parent, titleTranslationKey);
@@ -40,29 +40,29 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
     }
 
     @Override
-    protected SimpleOption<?>[] getWidgets() {
+    protected OptionInstance<?>[] getWidgets() {
         presetButton = new PresetButton(
                 "inf_music.config.delayPreset",
                 getPresetTranslationKey(musicOptions.delay, musicOptions.randomness),
                 () -> {
                     if (musicOptions.delay == 0 && musicOptions.randomness == 0) {
                         delaySlider.getSimpleOption()
-                                .setValue(musicOptions.getDefaultDelay() / secondsStep);
-                        randomnessSlider.getSimpleOption().setValue(
+                                .set(musicOptions.getDefaultDelay() / secondsStep);
+                        randomnessSlider.getSimpleOption().set(
                                 musicOptions.getDefaultRandomness() / secondsStep);
                     } else {
-                        delaySlider.getSimpleOption().setValue(0);
-                        randomnessSlider.getSimpleOption().setValue(0);
+                        delaySlider.getSimpleOption().set(0);
+                        randomnessSlider.getSimpleOption().set(0);
                     }
-                    client.setScreen(new MusicDelayOptions(parent, titleTranslationKey, musicOptions));
+                    minecraft.gui.setScreen(new MusicDelayOptions(lastScreen, titleTranslationKey, musicOptions));
                 });
 
         disableMusicButton = new BooleanButton(
                 "inf_music.config.disableMusic", null,
                 musicOptions.enabled,
                 (value) -> {
-                    return value ? Text.translatable("inf_music.config.disableMusic.enabled")
-                            : Text.translatable("inf_music.config.disableMusic.disabled");
+                    return value ? Component.translatable("inf_music.config.disableMusic.enabled")
+                            : Component.translatable("inf_music.config.disableMusic.disabled");
                 },
                 (value) -> {
                     musicOptions.enabled = value;
@@ -88,7 +88,7 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
                 musicOptions.randomness / secondsStep,
                 (value) -> {
                     if (value == 0) {
-                        return Text.translatable("inf_music.config.randomness.none");
+                        return Component.translatable("inf_music.config.randomness.none");
                     }
                     return getValueText(value * secondsStep);
                 },
@@ -100,7 +100,7 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
                     updateContextTextWidget();
                 });
 
-        return new SimpleOption<?>[] {
+        return new OptionInstance<?>[] {
                 presetButton.getSimpleOption(),
                 disableMusicButton.getSimpleOption(),
                 delaySlider.getSimpleOption(),
@@ -109,10 +109,10 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
     }
 
     @Override
-    protected void initBody() {
-        super.initBody();
-        contextTextWidget = addDrawableChild(new MultilineTextWidget(Text.empty(), textRenderer));
-        contextTextWidget.setMaxWidth(body.getRowWidth() - 50);
+    protected void addContents() {
+        super.addContents();
+        contextTextWidget = addRenderableWidget(new MultiLineTextWidget(Component.empty(), font));
+        contextTextWidget.setMaxWidth(list.getRowWidth() - 50);
         contextTextWidget.setCentered(true);
         contextTextWidget.setY(40 + 2 * 24);
         updateContextTextWidget();
@@ -130,18 +130,18 @@ public class MusicDelayOptions extends AbstractOptionsScreen {
         return "inf_music.config.delayPreset.custom";
     }
 
-    private Text getValueText(int value) {
+    private Component getValueText(int value) {
         value /= secondsStep;
-        return Text.translatable("inf_music." + valueTranslationKey + (value == 1 ? "" : "s"),
+        return Component.translatable("inf_music." + valueTranslationKey + (value == 1 ? "" : "s"),
                 value);
     }
 
     private void updateContextTextWidget() {
-        Text message;
+        Component message;
         if (musicOptions.randomness == 0) {
-            message = Text.translatable("inf_music.config.delayContext", getValueText(musicOptions.delay));
+            message = Component.translatable("inf_music.config.delayContext", getValueText(musicOptions.delay));
         } else {
-            message = Text.translatable(
+            message = Component.translatable(
                     "inf_music.config.delayContext.random",
                     getValueText(Math.max(musicOptions.delay - musicOptions.randomness, 0)),
                     getValueText(musicOptions.delay + musicOptions.randomness));
