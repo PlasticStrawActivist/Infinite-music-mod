@@ -1,4 +1,3 @@
-accessWidener v1 named
+accessWidener v1 official
 
-accessible class net/minecraft/client/option/SimpleOption$Callbacks
-accessible field net/minecraft/client/option/SimpleOption textGetter Ljava/util/function/Function;
+accessible field net/minecraft/client/OptionInstance toString Ljava/util/function/Function;

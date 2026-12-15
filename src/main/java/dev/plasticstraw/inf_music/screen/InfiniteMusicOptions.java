@@ -4,9 +4,9 @@ import dev.plasticstraw.inf_music.InfiniteMusic;
 import dev.plasticstraw.inf_music.config.InfiniteMusicConfig.MusicOptions;
 import dev.plasticstraw.inf_music.config.widget.BooleanButton;
 import dev.plasticstraw.inf_music.config.widget.ClickableButton;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class InfiniteMusicOptions extends AbstractOptionsScreen {
 
@@ -15,7 +15,7 @@ public class InfiniteMusicOptions extends AbstractOptionsScreen {
     }
 
     @Override
-    public SimpleOption<?>[] getWidgets() {
+    public OptionInstance<?>[] getWidgets() {
         ClickableButton mainMenuMusicbutton = createMusicButton(
                 "inf_music.config.delay.menu",
                 InfiniteMusic.CONFIG.mainMenuMusic);
@@ -40,8 +40,8 @@ public class InfiniteMusicOptions extends AbstractOptionsScreen {
                 "inf_music.config.pauseMusic",
                 "inf_music.config.pauseMusic.tooltip",
                 InfiniteMusic.CONFIG.pauseForDiscMusic, (value) -> {
-                    return value ? Text.translatable("inf_music.config.pauseMusic.enabled")
-                            : Text.translatable("inf_music.config.pauseMusic.disabled");
+                    return value ? Component.translatable("inf_music.config.pauseMusic.enabled")
+                            : Component.translatable("inf_music.config.pauseMusic.disabled");
                 }, (value) -> {
                     InfiniteMusic.CONFIG.pauseForDiscMusic = value;
                 });
@@ -50,15 +50,15 @@ public class InfiniteMusicOptions extends AbstractOptionsScreen {
                 "inf_music.config.playImmediately",
                 "inf_music.config.playImmediately.tooltip",
                 InfiniteMusic.CONFIG.playMusicImmediately, (value) -> {
-                    return value ? Text
+                    return value ? Component
                             .translatable("inf_music.config.playImmediately.enabled")
-                            : Text.translatable(
+                            : Component.translatable(
                                     "inf_music.config.playImmediately.disabled");
                 }, (value) -> {
                     InfiniteMusic.CONFIG.playMusicImmediately = value;
                 });
 
-        return new SimpleOption[] { mainMenuMusicbutton.getSimpleOption(),
+        return new OptionInstance[] { mainMenuMusicbutton.getSimpleOption(),
                 gameplayMusicbutton.getSimpleOption(), creativeMusicbutton.getSimpleOption(),
                 underwaterMusicbutton.getSimpleOption(), endMusicbutton.getSimpleOption(),
                 pauseForDiscMusicButton.getSimpleOption(),
@@ -66,8 +66,8 @@ public class InfiniteMusicOptions extends AbstractOptionsScreen {
     }
 
     private ClickableButton createMusicButton(String translationKey, MusicOptions musicOptions) {
-        return new ClickableButton(translationKey, () -> client
-                .setScreen(new MusicDelayOptions(this, translationKey, musicOptions)));
+        return new ClickableButton(translationKey, () -> minecraft
+                .gui.setScreen(new MusicDelayOptions(this, translationKey, musicOptions)));
     }
 
 }

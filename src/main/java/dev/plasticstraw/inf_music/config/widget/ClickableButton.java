@@ -1,28 +1,22 @@
 package dev.plasticstraw.inf_music.config.widget;
 
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.OptionInstance.CaptionBasedToString;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Button.OnPress;
+import net.minecraft.network.chat.Component;
 import com.mojang.serialization.Codec;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ButtonWidget.PressAction;
-import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.client.option.SimpleOption.Callbacks;
-import net.minecraft.client.option.SimpleOption.TooltipFactory;
-import net.minecraft.client.option.SimpleOption.ValueTextGetter;
-import net.minecraft.text.Text;
 
 public class ClickableButton implements SimpleOptionWidget<Boolean> {
 
-    private final SimpleOption<Boolean> simpleOption;
+    private final OptionInstance<Boolean> simpleOption;
     private final Runnable onPress;
 
     public ClickableButton(String translationKey, Runnable onPress) {
-        simpleOption = new SimpleOption<Boolean>(
+        simpleOption = new OptionInstance<Boolean>(
                 translationKey,
-                SimpleOption.emptyTooltip(),
+                OptionInstance.noTooltip(),
                 new TextGetter(),
                 new WidgetCallback(),
                 Codec.BOOL,
@@ -33,37 +27,29 @@ public class ClickableButton implements SimpleOptionWidget<Boolean> {
     }
 
     @Override
-    public SimpleOption<Boolean> getSimpleOption() {
+    public OptionInstance<Boolean> getSimpleOption() {
         return simpleOption;
     }
 
-    private class TextGetter implements ValueTextGetter<Boolean> {
+    private class TextGetter implements CaptionBasedToString<Boolean> {
 
         @Override
-        public Text toString(Text text, Boolean value) {
+        public Component toString(Component text, Boolean value) {
             return text;
         }
     }
 
-    private class WidgetCallback implements Callbacks<Boolean> {
+    private class WidgetCallback implements OptionInstance.ValueSet<Boolean> {
 
         @Override
-        public Function<SimpleOption<Boolean>, ClickableWidget> getWidgetCreator(
-                TooltipFactory<Boolean> var1,
-                GameOptions options,
-                int x,
-                int y,
-                int width,
-                Consumer<Boolean> var6) {
-            return (simpleOption) -> {
-                return ButtonWidget.builder(
-                        simpleOption.textGetter.apply(true),
-                        new ButtonAction()).dimensions(x, y, width, 20).build();
-            };
+        public OptionInstance.ButtonFactory<Boolean> buttonFactory() {
+            return (simpleOption, tooltip, options, x, y, width, onValueChanged) -> Button.builder(
+                    simpleOption.toString.apply(true),
+                    new ButtonAction()).bounds(x, y, width, 20).build();
         }
 
         @Override
-        public Optional<Boolean> validate(Boolean var1) {
+        public Optional<Boolean> validateValue(Boolean var1) {
             return Optional.empty();
         }
 
@@ -74,10 +60,10 @@ public class ClickableButton implements SimpleOptionWidget<Boolean> {
 
     }
 
-    private class ButtonAction implements PressAction {
+    private class ButtonAction implements OnPress {
 
         @Override
-        public void onPress(ButtonWidget widget) {
+        public void onPress(Button widget) {
             ClickableButton.this.onPress.run();
         }
 

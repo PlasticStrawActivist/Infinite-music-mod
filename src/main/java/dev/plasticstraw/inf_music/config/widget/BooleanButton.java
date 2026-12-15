@@ -2,24 +2,22 @@ package dev.plasticstraw.inf_music.config.widget;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
-
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.OptionInstance.TooltipSupplier;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.client.option.SimpleOption.TooltipFactory;
-import net.minecraft.text.Text;
 
 public class BooleanButton implements SimpleOptionWidget<Boolean> {
 
-    private final SimpleOption<Boolean> simpleOption;
+    private final OptionInstance<Boolean> simpleOption;
 
     public BooleanButton(
             String translationKey,
             @Nullable String tooltipTranslationKey,
             Boolean initialValue,
-            Function<Boolean, Text> textCallback,
+            Function<Boolean, Component> textCallback,
             Consumer<Boolean> callback) {
-        simpleOption = SimpleOption.ofBoolean(
+        simpleOption = OptionInstance.createBoolean(
                 translationKey,
                 getTooltip(tooltipTranslationKey),
                 (optionText, value) -> textCallback.apply(value),
@@ -27,16 +25,16 @@ public class BooleanButton implements SimpleOptionWidget<Boolean> {
                 (value) -> callback.accept(value));
     }
 
-    public SimpleOption<Boolean> getSimpleOption() {
+    public OptionInstance<Boolean> getSimpleOption() {
         return simpleOption;
     }
 
-    private static TooltipFactory<Boolean> getTooltip(@Nullable String tooltipTranslationKey) {
+    private static TooltipSupplier<Boolean> getTooltip(@Nullable String tooltipTranslationKey) {
         if (tooltipTranslationKey == null) {
-            return SimpleOption.emptyTooltip();
+            return OptionInstance.noTooltip();
         }
 
-        return SimpleOption.constantTooltip(Text.translatable(tooltipTranslationKey));
+        return OptionInstance.cachedConstantTooltip(Component.translatable(tooltipTranslationKey));
     }
 
 }

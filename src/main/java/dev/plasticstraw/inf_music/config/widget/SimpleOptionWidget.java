@@ -1,9 +1,9 @@
 package dev.plasticstraw.inf_music.config.widget;
 
-import net.minecraft.client.option.SimpleOption;
+import net.minecraft.client.OptionInstance;
 
 public interface SimpleOptionWidget<T> {
 
-    public SimpleOption<T> getSimpleOption();
+    public OptionInstance<T> getSimpleOption();
 
 }

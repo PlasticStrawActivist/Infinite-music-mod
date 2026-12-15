@@ -1,8 +1,8 @@
 {
     "required": true,
     "package": "dev.plasticstraw.inf_music.mixin",
-    "compatibilityLevel": "JAVA_17",
-    "mixins": ["DisableMusic", "MusicDelay", "UpdateMusic", "ValidateSounds"],
+    "compatibilityLevel": "JAVA_25",
+    "mixins": ["DisableMusic", "MusicDelay", "MusicManagerAccessor", "UpdateMusic", "ValidateSounds"],
     "injectors": {
         "defaultRequire": 1
     }

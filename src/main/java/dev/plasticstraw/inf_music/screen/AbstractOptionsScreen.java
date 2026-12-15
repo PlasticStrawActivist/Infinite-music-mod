@@ -1,31 +1,31 @@
 package dev.plasticstraw.inf_music.screen;
 
 import dev.plasticstraw.inf_music.InfiniteMusic;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.option.GameOptionsScreen;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.network.chat.Component;
 
-public abstract class AbstractOptionsScreen extends GameOptionsScreen {
+public abstract class AbstractOptionsScreen extends OptionsSubScreen {
 
     @SuppressWarnings("resource")
     public AbstractOptionsScreen(Screen parent, String translatableKey) {
-        super(parent, MinecraftClient.getInstance().options, Text.translatable(translatableKey));
+        super(parent, Minecraft.getInstance().options, Component.translatable(translatableKey));
     }
 
-    protected abstract SimpleOption<?>[] getWidgets();
+    protected abstract OptionInstance<?>[] getWidgets();
 
     @Override
     protected void addOptions() {
-        body.addAll(getWidgets());
+        list.addSmall(getWidgets());
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         InfiniteMusic.CONFIG.write();
         InfiniteMusic.updateMusicDelays();
-        super.close();
+        super.onClose();
     }
 
 }
